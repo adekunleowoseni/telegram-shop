@@ -1,0 +1,83 @@
+# Cloud Build configuration for automated Telegram Bot deployment to Cloud Run
+# This file enables continuous deployment when code is pushed to the repository
+
+steps:
+  # Step 1: Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: 
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/telegram-bot:$COMMIT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/telegram-bot:latest'
+      - '.'
+    dir: 'telegram-bot'
+
+  # Step 2: Push the image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: 
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/telegram-bot:$COMMIT_SHA'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: 
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/telegram-bot:latest'
+
+  # Step 3: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'telegram-bot'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/telegram-bot:$COMMIT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--memory'
+      - '512Mi'
+      - '--cpu'
+      - '1'
+      - '--max-instances'
+      - '10'
+      - '--min-instances'
+      - '0'
+      - '--concurrency'
+      - '1000'
+      - '--timeout'
+      - '300'
+      - '--port'
+      - '3000'
+      - '--set-env-vars'
+      - 'NODE_ENV=production'
+      - '--set-secrets'
+      - 'TELEGRAM_BOT_TOKEN=telegram-bot-token:latest'
+      - '--set-secrets'
+      - 'WEBHOOK_SECRET=telegram-webhook-secret:latest'
+
+# Store images in Container Registry
+images:
+  - 'gcr.io/$PROJECT_ID/telegram-bot:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/telegram-bot:latest'
+
+# Build options
+options:
+  machineType: 'E2_HIGHCPU_8'
+  diskSizeGb: 100
+  logging: CLOUD_LOGGING_ONLY
+
+# Build timeout
+timeout: '1200s'
+
+# Substitution variables
+substitutions:
+  _SERVICE_NAME: 'telegram-bot'
+  _REGION: 'us-central1'
+  _MEMORY: '512Mi'
+  _CPU: '1'
+  _MAX_INSTANCES: '10'
+  _MIN_INSTANCES: '0'

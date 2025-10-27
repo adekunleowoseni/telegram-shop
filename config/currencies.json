@@ -1,0 +1,27 @@
+{
+    "usd": {
+        "name": "US Dollar",
+        "symbol": "$",
+        "rate": 1
+    },
+    "eur": {
+        "name": "Euro",
+        "symbol": "€",
+        "rate": 0.85
+    },
+    "gbp": {
+        "name": "British Pound",
+        "symbol": "£",
+        "rate": 0.73
+    },
+    "ngn": {
+        "name": "Nigerian Naira",
+        "symbol": "₦",
+        "rate": 411.5
+    },
+    "jpy": {
+        "name": "Japanese Yen",
+        "symbol": "¥",
+        "rate": 110
+    }
+}
